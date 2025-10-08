@@ -59,6 +59,9 @@ class CategorySeeder extends Seeder
                 'bg_color' => $bgColor,
                 'is_active' => rand(0, 1),
                 'icon_name' => $cat['icon_name'],
+                'contact_fee' => '10',
+                'platform_fee' => '2.5',
+                'platform_fee_type' => 'percentage',
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

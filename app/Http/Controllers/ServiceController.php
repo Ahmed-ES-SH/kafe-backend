@@ -18,6 +18,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use App\Helpers\TextNormalizer;
+use App\Models\Category;
 use App\Models\PlatformFee;
 use App\Models\User;
 use App\Models\UserServiceVisibility;
@@ -378,6 +379,8 @@ class ServiceController extends Controller
         try {
             // Validate the incoming request data
             $data = $request->validated();
+            $order = Service::max('order') ?? 0;
+            $data['order'] = $order + 1;
             $platformFee = PlatformFee::findOrFail(1);
 
             // Create the service
@@ -563,6 +566,12 @@ class ServiceController extends Controller
             } else {
                 // Guest (بدون user_id)
                 $service->can_view = false;
+            }
+
+            if (is_string($service->location)) {
+                $service['location'] = json_decode($service->location);
+            } else {
+                $service['location'] = $service->location;
             }
 
             return $this->successResponse($service, 200);
@@ -847,7 +856,7 @@ class ServiceController extends Controller
     public function allKeywords()
     {
         try {
-            $keywords = Keyword::all();
+            $keywords = Keyword::with('category')->get();
             return $this->successResponse($keywords, 200);
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage(), 500);
@@ -859,11 +868,13 @@ class ServiceController extends Controller
     {
         $request->validate([
             'keyword' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
         ]);
 
         try {
             $keyword = Keyword::create([
                 'keyword' => $request->keyword,
+                'category_id' => $request->category_id,
             ]);
 
             return $this->successResponse($keyword, 201);
@@ -871,6 +882,30 @@ class ServiceController extends Controller
             return $this->errorResponse($e->getMessage(), 500);
         }
     }
+
+
+    public function updateKeyword($id, Request $request)
+    {
+        $request->validate([
+            'keyword' => 'sometimes|string|max:255',
+            'category_id' => 'sometimes|exists:categories,id',
+        ]);
+
+        try {
+
+            $keyword = Keyword::findOrFail($id);
+
+            $keyword->update([
+                'keyword' => $request->keyword,
+                'category_id' => $request->category_id,
+            ]);
+            $keyword->load('category');
+            return $this->successResponse($keyword, 200);
+        } catch (\Exception $e) {
+            return $this->errorResponse($e->getMessage(), 500);
+        }
+    }
+
 
     // حذف Keyword
     public function destroykeyword($id)
@@ -889,7 +924,7 @@ class ServiceController extends Controller
     public function allTechnologies()
     {
         try {
-            $technologies_used = TechnologiesUsed::all();
+            $technologies_used = TechnologiesUsed::with('category')->get();
             return $this->successResponse($technologies_used, 200);
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage(), 500);
@@ -898,15 +933,38 @@ class ServiceController extends Controller
 
 
     // إضافة Technology جديد
+    public function updateTechnologie($id, Request $request)
+    {
+        $request->validate([
+            'title' => 'sometimes|string|max:255',
+            'category_id' => 'sometimes|exists:categories,id',
+        ]);
+
+        try {
+
+            $technology = TechnologiesUsed::findOrFail($id);
+
+            $technology->update([
+                'title' => $request->title,
+                'category_id' => $request->category_id,
+            ]);
+            $technology->load('category');
+            return $this->successResponse($technology, 200);
+        } catch (\Exception $e) {
+            return $this->errorResponse($e->getMessage(), 500);
+        }
+    }
     public function addTechnologie(Request $request)
     {
         $request->validate([
             'title' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
         ]);
 
         try {
             $technology = TechnologiesUsed::create([
                 'title' => $request->title,
+                'category_id' => $request->category_id,
             ]);
 
             return $this->successResponse($technology, 201);
@@ -947,11 +1005,15 @@ class ServiceController extends Controller
             $contactFee = isset($request->contact_fee) ? $request->contact_fee : $platformFee->contact_fee;
             $platformFeeValue = isset($request->platform_fee) ? $request->platform_fee : $platformFee->platform_fee;
             $platformFeeType = isset($request->platform_fee_type) ? $request->platform_fee_type : $platformFee->platform_fee_type;
+            $platformClientOrderFee = isset($request->client_order_fee) ? $request->client_order_fee : $platformFee->client_order_fee;
+            $platformClientOrderFeeType = isset($request->client_order_fee_type) ? $request->client_order_fee_type : $platformFee->client_order_fee_type;
 
-            Service::query()->update([
+            Category::query()->update([
                 'contact_fee' => $contactFee,
                 'platform_fee' => $platformFeeValue,
                 'platform_fee_type' => $platformFeeType,
+                'client_order_fee' => $platformClientOrderFee,
+                'client_order_fee_type' => $platformClientOrderFeeType,
             ]);
 
 

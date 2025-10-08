@@ -30,6 +30,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ServiceReviewController;
 use App\Http\Controllers\ServiceReviewReplyController;
 use App\Http\Controllers\SocialAccountController; // wait
+use App\Http\Controllers\SpaceremitPaymentController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TermsConditionController; // wait
 use App\Http\Controllers\TransactionController;
@@ -59,6 +60,7 @@ Route::get('/verify-email/{id}', [UserController::class, 'verifyEmail']);
 
 
 Route::get('/main-pages/{id}', [MainPagesController::class, 'getSectionById']);
+Route::get('/social-contact-info', [SocialAccountController::class, 'getAccounts']);
 
 
 // ----------------------------------------
@@ -69,12 +71,25 @@ Route::get('/public-categories', [CategoryController::class, 'publicCategories']
 Route::get('/all-public-categories', [CategoryController::class, 'AllPublicCategories']);
 Route::get('/categories', [CategoryController::class, 'index']);
 
+
+
+Route::get('/get-fee', [PlatformFeeController::class, 'show']);
+
 // ----------------------------------------
 //  Currencies  Routes --------------------
 // ----------------------------------------
 
 
 Route::get('/currencies', [CurrencyController::class, 'index']);
+
+
+// SpaceremitPaymentController controller
+
+
+Route::post('/payment/create', [SpaceremitPaymentController::class, 'initiateSpaceremitPayment']);
+Route::post('/api/spaceremit/verify', [PaymentController::class, 'verifySpaceremitPayment']);
+Route::post('/payment/callback', [SpaceremitPaymentController::class, 'spaceremitCallback'])->name('spaceremit.callback');
+
 
 
 
@@ -95,6 +110,9 @@ Route::get('/all-article-categories', [ArticleCategoryController::class, 'allCat
 
 Route::get('/top-ten-articles', [ArticleController::class, 'topTenArticlesByViews']);
 Route::get('/public-articles', [ArticleController::class, 'getPublishedArticles']);
+Route::get('/get-articles-by-category', [ArticleController::class, 'getArticlesByCategory']);
+Route::get('/get-articles-by-tag', [ArticleController::class, 'getArticlesByTag']);
+Route::get('/public-article/{id}', [ArticleController::class, 'publicArticle']);
 
 
 // ------------------------------------
@@ -450,6 +468,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::delete('/project-interactions', 'destroy');
         Route::post('/project-interactions/check', 'checkInteraction');
     });
+
+
+    Route::get('/get-current-requests/{id}', [CurrentRequestController::class, 'getCurrentRequests']);
 });
 
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -464,7 +485,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
 
 
+// -----------------------------
+// Current Requests Routes -----
+// -----------------------------
 
+
+Route::get('/current-requests', [CurrentRequestController::class, 'index']);
+
+Route::get('/show-current-request/{id}', [CurrentRequestController::class, 'show']);
 
 
 
@@ -496,19 +524,11 @@ Route::middleware(['auth:sanctum', 'checkAdmin'])->group(function () {
     // -------------------------
 
     Route::controller(PlatformFeeController::class)->group(function () {
-        Route::get('/get-fee', 'show');
         Route::post('/update-fee', 'update');
     });
 
 
-    // -----------------------------
-    // Current Requests Routes -----
-    // -----------------------------
 
-
-    Route::get('/current-requests', [CurrentRequestController::class, 'index']);
-    Route::get('/get-current-requests/{id}', [CurrentRequestController::class, 'getCurrentRequests']);
-    Route::get('/show-current-request/{id}', [CurrentRequestController::class, 'show']);
 
 
 
@@ -555,8 +575,10 @@ Route::middleware(['auth:sanctum', 'checkAdmin'])->group(function () {
     // -------------------------------------------
 
     Route::post('/add-keyword', [ServiceController::class, 'addKeyword']);
+    Route::post('/update-keyword/{id}', [ServiceController::class, 'updateKeyword']);
     Route::delete('/delete-keyword/{id}', [ServiceController::class, 'destroykeyword']);
     Route::post('/add-technologie', [ServiceController::class, 'addTechnologie']);
+    Route::post('/update-technologie/{id}', [ServiceController::class, 'updateTechnologie']);
     Route::delete('/delete-technologie/{id}', [ServiceController::class, 'destroyTechnologie']);
 
 
@@ -708,7 +730,7 @@ Route::middleware(['auth:sanctum', 'checkAdmin'])->group(function () {
 
 
     Route::controller(SocialAccountController::class)->group(function () {
-        Route::get('/social-contact-info', 'getAccounts');
+
         Route::post('/update-social-contact-info', 'update');
     });
 

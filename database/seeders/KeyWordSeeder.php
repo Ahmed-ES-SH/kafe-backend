@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Category;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -371,8 +371,10 @@ class KeyWordSeeder extends Seeder
         ];
 
         foreach ($keywords as $keyword) {
+            $category = Category::inRandomOrder()->first();
             DB::table('keywords')->insert([
                 'keyword' => $keyword,
+                'category_id' => $category->id,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

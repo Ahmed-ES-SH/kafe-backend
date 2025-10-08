@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Http\Services\ImageService;
 use App\Http\Traits\ApiResponse;
@@ -43,8 +42,12 @@ class ArticleCategoryController extends Controller
     public function allCategories()
     {
         try {
-            $categories = ArticleCategory::withCount('articles')
-                ->orderBy('articles_count', 'desc') // ← الترتيب حسب عدد المقالات
+            $categories = ArticleCategory::withCount([
+                'articles' => function ($query) {
+                    $query->where('status', 'published');
+                },
+            ])
+                ->orderBy('articles_count', 'desc') // الترتيب حسب عدد المقالات المنشورة فقط
                 ->get();
 
             if ($categories->isEmpty()) {
@@ -56,6 +59,8 @@ class ArticleCategoryController extends Controller
             return $this->errorResponse('Something went wrong.', 500, $e->getMessage());
         }
     }
+
+
 
 
 

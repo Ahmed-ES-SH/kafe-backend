@@ -14,7 +14,12 @@ class Category extends Model
         'image',
         'bg_color',
         'icon_name',
-        "is_active"
+        "is_active",
+        'contact_fee',
+        'platform_fee',
+        'platform_fee_type',
+        'client_order_fee',
+        'client_order_fee_type',
     ];
 
 

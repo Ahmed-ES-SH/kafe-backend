@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use App\Helpers\TextNormalizer;
+use App\Models\Tag;
 
 class ArticleController extends Controller
 {
@@ -146,6 +147,69 @@ class ArticleController extends Controller
 
 
 
+    public function getArticlesByCategory(Request $request)
+    {
+        try {
+
+            $request->validate([
+                'category_id' => 'required|exists:article_categories,id'
+            ]);
+
+            $articles = Article::where('status', 'published')
+                ->with([
+                    'author:id,name,image',
+                    'category:id,title_en,title_ar',
+                    'interactions:id,article_id,totalReactions',
+                ])
+                ->withCount('comments')
+                ->where('category_id', $request->category_id)
+                ->paginate(12);
+
+            if ($articles->total() === 0) {
+                return $this->noContentResponse();
+            }
+
+            return $this->paginationResponse($articles, 200);
+        } catch (\Exception $e) {
+            return $this->errorResponse($e->getMessage(), 500);
+        }
+    }
+
+
+    public function getArticlesByTag(Request $request)
+    {
+        try {
+
+            $request->validate([
+                'tag_id' => 'required|exists:article_categories,id'
+            ]);
+
+            $tagId = $request->tag_id;
+
+            $tag = Tag::find($tagId);
+
+            $articles = $tag->articles()
+                ->where('status', 'published')
+                ->with([
+                    'author:id,name,image',
+                    'category:id,title_en,title_ar',
+                    'interactions:id,article_id,totalReactions',
+                ])
+                ->paginate(12);
+
+
+            if ($articles->total() === 0) {
+                return $this->noContentResponse();
+            }
+
+            return $this->paginationResponse($articles, 200);
+        } catch (\Exception $e) {
+            return $this->errorResponse($e->getMessage(), 500);
+        }
+    }
+
+
+
 
 
 
@@ -216,7 +280,18 @@ class ArticleController extends Controller
      */
     public function show($id)
     {
-        $article = Article::with('category:id,title_en')->findOrFail($id);
+        $article = Article::with('category:id,title_en,title_ar,image')->findOrFail($id);
+        return $this->successResponse($article, 200);
+        try {
+        } catch (\Exception $e) {
+            return $this->errorResponse($e->getMessage(), 500);
+        }
+    }
+
+
+    public function publicArticle($id)
+    {
+        $article = Article::where('status', 'published')->with('category:id,title_en,title_ar,image', 'tags', 'author:id,name,image,email')->findOrFail($id);
         return $this->successResponse($article, 200);
         try {
         } catch (\Exception $e) {

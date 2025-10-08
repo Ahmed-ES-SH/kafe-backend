@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Category;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -573,8 +573,10 @@ class TechnologiesUsedSeeder extends Seeder
 
 
         foreach ($technologies as $technology) {
+            $category = Category::inRandomOrder()->first();
             DB::table('technologies_useds')->insert([
                 'title' => $technology,
+                'category_id' => $category->id,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

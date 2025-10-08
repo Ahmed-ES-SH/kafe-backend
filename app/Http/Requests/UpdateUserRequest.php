@@ -31,7 +31,7 @@ class UpdateUserRequest extends FormRequest
             'country' => 'nullable|string',
             'gender' => 'sometimes|in:male,female',
             'birth_date' => 'sometimes|date',
-            'role' => 'sometimes|in:admin,client',
+            'role' => 'sometimes|in:admin,user',
             'status' => 'sometimes|in:active,inactive,banned',
             'failed_attempts' => 'sometimes',
             'last_login_at' => 'sometimes',

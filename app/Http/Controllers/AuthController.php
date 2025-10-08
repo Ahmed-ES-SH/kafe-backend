@@ -32,22 +32,33 @@ class AuthController extends Controller
             $googleUser = Socialite::driver('google')->stateless()->user();
 
             // البحث عن المستخدم أو إنشائه إذا لم يكن موجودًا
-           $user = User::firstOrCreate(
-    ['email' => $googleUser->getEmail()],
-    [
-        'name' => $googleUser->getName(),
-        'social_id' => $googleUser->getId(),
-        'social_type' => "google",
-        'image' => $googleUser->getAvatar(),
-        'password' => Hash::make(Str::random(16)), // كلمة مرور عشوائية مشفرة
-    ]
-);
+            $user = User::firstOrCreate(
+                ['email' => $googleUser->getEmail()],
+                [
+                    'name' => $googleUser->getName(),
+                    'social_id' => $googleUser->getId(),
+                    'social_type' => "google",
+                    'image' => $googleUser->getAvatar(),
+                    'password' => Hash::make(Str::random(16)), // كلمة مرور عشوائية مشفرة
+                ]
+            );
 
             // تحديث بيانات المستخدم فقط إذا لم تكن لديه صورة مسبقًا
             if (!$user->image) {
                 $user->update(['image' => $googleUser->getAvatar()]);
             }
 
+
+            // 🛑 التحقق من حالة الحساب
+            if ($user->status === 'banned') {
+                $errorMessage = "تم حظر حسابك من قبل الإدارة. يرجى التواصل مع الدعم.";
+                return redirect(env("FRONTEND_URL") . "/login?error=" . urlencode($errorMessage));
+            }
+
+            if ($user->status === 'inactive') {
+                $errorMessage = "حسابك غير مفعل حاليًا. يرجى تفعيل الحساب أولاً.";
+                return redirect(env("FRONTEND_URL") . "/login?error=" . urlencode($errorMessage));
+            }
 
 
             // إنشاء توكن الوصول
@@ -109,7 +120,34 @@ class AuthController extends Controller
                 ], 401);
             }
 
+            // Check password
             if ($user && Hash::check($request->password, $user->password)) {
+
+                // تحقق من حالة الحساب
+                if ($user->status !== 'active') {
+                    $statusMessages = [
+                        'inactive' => [
+                            'ar' => "حسابك غير مفعل حالياً. يرجى تفعيل الحساب للتمكن من تسجيل الدخول.",
+                            'en' => "Your account is currently inactive. Please activate your account to log in."
+                        ],
+                        'banned' => [
+                            'ar' => "تم حظر حسابك. يرجى التواصل مع الدعم لمزيد من التفاصيل.",
+                            'en' => "Your account has been banned. Please contact support for more details."
+                        ]
+                    ];
+
+                    return response()->json([
+                        'errors' => [
+                            'status' => $statusMessages[$user->status] ?? [
+                                'ar' => "حالة الحساب غير صالحة.",
+                                'en' => "Invalid account status."
+                            ]
+                        ],
+                        'message' => 'Account status issue'
+                    ], 403); // 403 Forbidden
+                }
+
+                // في حالة الحساب نشط
                 $token = $user->createToken('auth_token')->plainTextToken;
                 $cookie = Cookie::make(
                     'auth_token',
@@ -131,12 +169,13 @@ class AuthController extends Controller
                 ])->withCookie($cookie);
             }
 
-            // في حالة فشل تسجيل الدخول
+            // في حالة فشل كلمة المرور
             return response()->json(['message' => 'Invalid email or password'], 401);
         } catch (\Exception $e) {
             return $this->errorResponse($e->getMessage(), 500);
         }
     }
+
 
 
 

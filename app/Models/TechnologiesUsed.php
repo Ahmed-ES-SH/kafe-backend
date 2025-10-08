@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class TechnologiesUsed extends Model
 {
-    protected $fillable = ['title'];
+    protected $fillable = ['title', 'category_id'];
 
     protected $table = 'technologies_useds';
 
@@ -16,6 +16,13 @@ class TechnologiesUsed extends Model
     {
         return $this->belongsToMany(Service::class, 'service_technologies', 'technology_id', 'service_id')
             ->withTimestamps();
+    }
+
+
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
     }
 
 
