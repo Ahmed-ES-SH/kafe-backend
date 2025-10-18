@@ -27,7 +27,7 @@ class CategoryController extends Controller
     public function index()
     {
         try {
-            $Categories = Category::orderBy('created_at', 'desc')->paginate(30);
+            $Categories = Category::orderBy('created_at', 'desc')->withCount('subCategories')->paginate(30);
             if ($Categories->total() === 0) {
                 return $this->noContentResponse();
             }
@@ -36,6 +36,9 @@ class CategoryController extends Controller
             return $this->errorResponse($e->getMessage(), 500);
         }
     }
+
+
+
 
 
 
@@ -76,7 +79,7 @@ class CategoryController extends Controller
             $results = Category::where(function ($q) use ($normalizedQuery, $normalizedSql) {
                 $q->whereRaw("$normalizedSql LIKE ?", ["%$normalizedQuery%"])
                     ->orWhere('title_en', 'LIKE', "%$normalizedQuery%");
-            })->paginate(30);
+            })->withCount('subCategories')->paginate(30);
 
             return $this->paginationResponse($results, 200);
         } catch (\Exception $e) {
@@ -125,7 +128,7 @@ class CategoryController extends Controller
             $category = new Category();
             $category->fill($data);
             if ($request->has('image')) {
-                $this->imageservice->ImageUploaderwithvariable($request, $category, 'images/articleCategories', 'image');
+                $this->imageservice->ImageUploaderwithvariable($request, $category, 'images/categories', 'image');
             }
             return $this->successResponse($category, 201);
         } catch (\Exception $e) {
@@ -138,7 +141,7 @@ class CategoryController extends Controller
      */
     public function show($id)
     {
-        $category = Category::findOrFail($id);
+        $category = Category::withCount('subCategories')->findOrFail($id);
         return $this->successResponse($category, 200);
         try {
         } catch (\Exception $e) {

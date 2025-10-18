@@ -39,4 +39,10 @@ class Category extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+
+    public function subCategories()
+    {
+        return $this->hasMany(SubCategory::class, 'parent_id');
+    }
 }

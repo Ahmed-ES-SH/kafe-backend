@@ -31,6 +31,7 @@ use App\Http\Controllers\ServiceReviewController;
 use App\Http\Controllers\ServiceReviewReplyController;
 use App\Http\Controllers\SocialAccountController; // wait
 use App\Http\Controllers\SpaceremitPaymentController;
+use App\Http\Controllers\SubCategoryController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TermsConditionController; // wait
 use App\Http\Controllers\TransactionController;
@@ -70,6 +71,15 @@ Route::get('/social-contact-info', [SocialAccountController::class, 'getAccounts
 Route::get('/public-categories', [CategoryController::class, 'publicCategories']);
 Route::get('/all-public-categories', [CategoryController::class, 'AllPublicCategories']);
 Route::get('/categories', [CategoryController::class, 'index']);
+
+
+// ----------------------------------------
+//  sub Categories Routes -----------------
+// ----------------------------------------
+
+Route::get('/public-sub-categories', [SubCategoryController::class, 'publicSubCategories']);
+Route::get('/all-public-sub-categories', [SubCategoryController::class, 'AllPublicSubCategories']);
+Route::get('/sub-categories', [SubCategoryController::class, 'index']);
 
 
 
@@ -508,262 +518,279 @@ Route::get('/show-current-request/{id}', [CurrentRequestController::class, 'show
 //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-Route::middleware(['auth:sanctum', 'checkAdmin'])->group(function () {
+// Route::middleware(['auth:sanctum', 'checkAdmin'])->group(function () {
 
-    // -------------------------
-    // main pages Routes -------
-    // -------------------------
+// -------------------------
+// main pages Routes -------
+// -------------------------
 
-    Route::controller(MainPagesController::class)->group(function () {
-        Route::post('/update-main-pages/{id}', 'updateSectionById');
-    });
-
-
-    // -------------------------
-    // platform Fee Routes -----
-    // -------------------------
-
-    Route::controller(PlatformFeeController::class)->group(function () {
-        Route::post('/update-fee', 'update');
-    });
-
-
-
-
-
-
-    // -------------------------------------
-    // users & providers Routes ------------
-    // -------------------------------------
-
-    Route::controller(UserController::class)->group(function () {
-        Route::get('/users', 'index');
-        Route::get('/providers', 'getProvidersServices');
-        Route::get('/provider-details/{userId}', 'showProviderDetails');
-        Route::get('/provider-services/{userId}', 'getUserServices');
-        Route::get('/users-ids', 'getUsersIds');
-        Route::get('/providers-ids', 'getProvidersIds');
-        Route::get('/users-count', 'getUsersCount');
-        Route::post('/search-for-user-by-name', 'searchForUsersByName');
-        Route::post('/search-for-provider-by-name', 'searchForProvidersByName');
-        Route::delete('/delete-user/{id}', 'destroy');
-    });
-
-
-    // -------------------------------------
-    // WithdrawRequest Routes --------------
-    // -------------------------------------
-
-    Route::get('/withdraw-requests', [WithdrawRequestController::class, 'index']);
-    Route::get('/search-withdraw-requests', [WithdrawRequestController::class, 'search']);
-    Route::post('/update-withdraw-request/{id}', [WithdrawRequestController::class, 'update']);
-    Route::delete('/delete-withdraw-request/{id}', [WithdrawRequestController::class, 'destroy']);
-    Route::get('/withdraw-requests/{id}', [WithdrawRequestController::class, 'show']);
-
-
-    // -------------------------------------
-    // wallet Routes --------------
-    // -------------------------------------
-
-    Route::get('/get-wallets', [WalletController::class, 'index']);
-    Route::post('/search-wallets', [WalletController::class, 'search']);
-    Route::get('/totals-wallets', [WalletController::class, 'totals']);
-
-
-    // -------------------------------------------
-    // keywords + Technologies Routes ------------
-    // -------------------------------------------
-
-    Route::post('/add-keyword', [ServiceController::class, 'addKeyword']);
-    Route::post('/update-keyword/{id}', [ServiceController::class, 'updateKeyword']);
-    Route::delete('/delete-keyword/{id}', [ServiceController::class, 'destroykeyword']);
-    Route::post('/add-technologie', [ServiceController::class, 'addTechnologie']);
-    Route::post('/update-technologie/{id}', [ServiceController::class, 'updateTechnologie']);
-    Route::delete('/delete-technologie/{id}', [ServiceController::class, 'destroyTechnologie']);
-
-
-    // ---------------------------------------
-    // main Categories Routes ------------
-    // ---------------------------------------
-
-    Route::controller(CategoryController::class)->group(function () {
-        Route::post('/add-category', 'store');
-        Route::post('/categories/search', 'search');
-        Route::get('/categories-by-state', 'activeCategories');
-        Route::get('/category/{id}', 'show');
-        Route::post('/update-category/{id}', 'update');
-        Route::post('/update-category-state/{id}', 'updateState');
-        Route::delete('/delete-category/{id}', 'destroy');
-    });
-
-
-    // ---------------------------------------
-    // Articles Categories Routes ------------
-    // ---------------------------------------
-
-    Route::controller(ArticleCategoryController::class)->group(function () {
-        Route::post('/add-article-category', 'store');
-        Route::get('/article-category/{id}', 'show');
-        Route::post('/update-article-category/{id}', 'update');
-        Route::delete('/delete-article-category/{id}', 'destroy');
-        Route::post('/article-categories/search', 'search');
-    });
-
-
-    // ---------------------------------------
-    // Articles  Routes ----------------------
-    // ---------------------------------------
-
-    Route::controller(ArticleController::class)->group(function () {
-        Route::get('/articles', 'index');
-        Route::get('/articles-by-status/{status}', 'getArticlesByStatus');
-        Route::post('/get-articles-by-search', 'getArticlesBySearch');
-        Route::post('/add-article', 'store');
-        Route::get('/article/{id}', 'show');
-        Route::post('/update-article/{id}', 'update');
-        Route::post('/delete-article/{id}', 'destroy');
-    });
-
-
-
-    // ---------------------------------------
-    // Services  Routes ----------------------
-    // ---------------------------------------
-
-    Route::controller(ServiceController::class)->group(function () {
-        Route::get('/dashboard/services', 'index');
-        Route::post('/dashboard/update-service/{serviceId}', 'updateStatus');
-        Route::post('/dashboard/unify-fees', 'unifyFees');
-        Route::delete('/dashboard/services/{serviceId}', 'destroy');
-    });
-
-
-    // ---------------------------------------
-    // orders  Routes ------------------------
-    // ---------------------------------------
-
-    Route::controller(OrderController::class)->group(function () {
-        Route::get('/dashboard/orders', 'index');
-        Route::post('/dashboard/update-order/{orderId}', 'updateStatus');
-    });
-
-
-    // ---------------------------------------
-    // Currencies  Routes --------------------
-    // ---------------------------------------
-
-    Route::controller(CurrencyController::class)->group(function () {
-        Route::post('/dashboard/add-currency', 'store');
-        Route::get('/dashboard/currencies/{currencyId}', 'show');
-        Route::post('/dashboard/update-currency/{currencyId}', 'update');
-        Route::delete('/dashboard/currencies/{currencyId}', 'destroy');
-    });
-
-
-    // ---------------------------------
-    // Contact  Messages Routes --------
-    // ---------------------------------
-
-    Route::controller(ContactMessageController::class)->group(function () {
-        Route::get('/contact-messages', 'index');
-        Route::get('/contact-message/{id}', 'show');
-        Route::post('/update-contact-message/{id}', 'update');
-        Route::delete('/contact-message/{id}', 'destroy');
-    });
-
-
-    // ---------------------------------
-    // Questions Answers Routes --------
-    // ---------------------------------
-
-    Route::controller(QuestionAnswerController::class)->group(function () {
-        Route::get('/all-faqs', 'index');
-        Route::post('/add-faq', 'store');
-        Route::get('/get-faq/{id}', 'show');
-        Route::post('/update-faq/{id}', 'update');
-        Route::delete('/delete-faq/{id}', 'destroy');
-    });
-
-    // ---------------------------------
-    // Footer  Links Routes ------------
-    // ---------------------------------
-
-
-    Route::controller(FooterLinkController::class)->group(function () {
-        Route::get('/all-lists', 'getLinksByList');
-        Route::post('/add-link', 'store');
-        Route::get('/get-link/{id}', 'show');
-        Route::post('/update-link/{id}', 'update');
-        Route::delete('/delete-link/{id}', 'destroy');
-    });
-
-
-    // ---------------------------------
-    // privacy policy Routes -----------
-    // ---------------------------------
-
-
-    Route::controller(PrivacyPolicyController::class)->group(function () {
-        Route::post('/add-user-point', 'store');
-        Route::post('/update-user-point/{id}', 'update');
-        Route::delete('/user-point/{id}', 'destroy');
-    });
-
-
-
-    // --------------------------------
-    //  TermsCondition Routes ------
-    // --------------------------------
-
-    Route::controller(TermsConditionController::class)->group(function () {
-        Route::post('/add-user-term', 'store');
-        Route::post('/update-user-term/{id}', 'update');
-        Route::delete('/user-term/{id}', 'destroy');
-    });
-
-
-
-
-    // --------------------------------
-    //  Social Contact Info Routes ----
-    // --------------------------------
-
-
-    Route::controller(SocialAccountController::class)->group(function () {
-
-        Route::post('/update-social-contact-info', 'update');
-    });
-
-
-
-
-    // -------------------------
-    //  News Letter Routes -----
-    // -------------------------
-
-    Route::controller(MemberController::class)->group(function () {
-        Route::get('/members',  'index');
-        Route::post('/members-by-email/{searchContent}',  'getMembersByEmail');
-        Route::get('/get-members-ids',  'getMembersIds');
-        Route::post('/send-newsletter',  'sendNewsletter');
-        Route::delete('/unsubscribe/{id}',  'unsubscribe');
-    });
-
-
-
-    // -------------------------
-    //  About Details Routes -- 
-    // -------------------------
-
-    Route::post('/update-details', [AboutController::class, 'update']);
-    Route::post('/details', [AboutController::class, 'index']);
-
-    // ----------------------------------------------
-    //  provider Projects  Routes -------------------
-    // ----------------------------------------------
-
-    Route::get('/all-providers-projects', [ProviderProjectController::class, 'index']);
+Route::controller(MainPagesController::class)->group(function () {
+    Route::post('/update-main-pages/{id}', 'updateSectionById');
 });
+
+
+// -------------------------
+// platform Fee Routes -----
+// -------------------------
+
+Route::controller(PlatformFeeController::class)->group(function () {
+    Route::post('/update-fee', 'update');
+});
+
+
+
+
+
+
+// -------------------------------------
+// users & providers Routes ------------
+// -------------------------------------
+
+Route::controller(UserController::class)->group(function () {
+    Route::get('/users', 'index');
+    Route::get('/providers', 'getProvidersServices');
+    Route::get('/provider-details/{userId}', 'showProviderDetails');
+    Route::get('/provider-services/{userId}', 'getUserServices');
+    Route::get('/users-ids', 'getUsersIds');
+    Route::get('/providers-ids', 'getProvidersIds');
+    Route::get('/users-count', 'getUsersCount');
+    Route::post('/search-for-user-by-name', 'searchForUsersByName');
+    Route::post('/search-for-provider-by-name', 'searchForProvidersByName');
+    Route::delete('/delete-user/{id}', 'destroy');
+});
+
+
+// -------------------------------------
+// WithdrawRequest Routes --------------
+// -------------------------------------
+
+Route::get('/withdraw-requests', [WithdrawRequestController::class, 'index']);
+Route::get('/search-withdraw-requests', [WithdrawRequestController::class, 'search']);
+Route::post('/update-withdraw-request/{id}', [WithdrawRequestController::class, 'update']);
+Route::delete('/delete-withdraw-request/{id}', [WithdrawRequestController::class, 'destroy']);
+Route::get('/withdraw-requests/{id}', [WithdrawRequestController::class, 'show']);
+
+
+// -------------------------------------
+// wallet Routes --------------
+// -------------------------------------
+
+Route::get('/get-wallets', [WalletController::class, 'index']);
+Route::post('/search-wallets', [WalletController::class, 'search']);
+Route::get('/totals-wallets', [WalletController::class, 'totals']);
+
+
+// -------------------------------------------
+// keywords + Technologies Routes ------------
+// -------------------------------------------
+
+Route::post('/add-keyword', [ServiceController::class, 'addKeyword']);
+Route::post('/update-keyword/{id}', [ServiceController::class, 'updateKeyword']);
+Route::delete('/delete-keyword/{id}', [ServiceController::class, 'destroykeyword']);
+Route::post('/add-technologie', [ServiceController::class, 'addTechnologie']);
+Route::post('/update-technologie/{id}', [ServiceController::class, 'updateTechnologie']);
+Route::delete('/delete-technologie/{id}', [ServiceController::class, 'destroyTechnologie']);
+
+
+// ---------------------------------------
+// main Categories Routes ------------
+// ---------------------------------------
+
+Route::controller(CategoryController::class)->group(function () {
+    Route::post('/add-category', 'store');
+    Route::post('/categories/search', 'search');
+    Route::get('/categories-by-state', 'activeCategories');
+    Route::get('/category/{id}', 'show');
+    Route::post('/update-category/{id}', 'update');
+    Route::post('/update-category-state/{id}', 'updateState');
+    Route::delete('/delete-category/{id}', 'destroy');
+});
+
+
+// ---------------------------------------
+// sub Categories Routes ------------
+// ---------------------------------------
+
+
+Route::controller(SubCategoryController::class)->group(function () {
+    Route::post('/add-sub-category', 'store');
+    Route::get('/sub-categories-by-parent', 'subCategoriesByParent');
+    Route::post('/sub-categories/search', 'search');
+    Route::get('/sub-categories-by-state', 'activeSubCategories');
+    Route::get('/sub-category/{id}', 'show');
+    Route::post('/update-sub-category/{id}', 'update');
+    Route::post('/update-sub-category-state/{id}', 'updateState');
+    Route::delete('/delete-sub-category/{id}', 'destroy');
+});
+
+
+// ---------------------------------------
+// Articles Categories Routes ------------
+// ---------------------------------------
+
+Route::controller(ArticleCategoryController::class)->group(function () {
+    Route::post('/add-article-category', 'store');
+    Route::get('/article-category/{id}', 'show');
+    Route::post('/update-article-category/{id}', 'update');
+    Route::delete('/delete-article-category/{id}', 'destroy');
+    Route::post('/article-categories/search', 'search');
+});
+
+
+// ---------------------------------------
+// Articles  Routes ----------------------
+// ---------------------------------------
+
+Route::controller(ArticleController::class)->group(function () {
+    Route::get('/articles', 'index');
+    Route::get('/articles-by-status/{status}', 'getArticlesByStatus');
+    Route::post('/get-articles-by-search', 'getArticlesBySearch');
+    Route::post('/add-article', 'store');
+    Route::get('/article/{id}', 'show');
+    Route::post('/update-article/{id}', 'update');
+    Route::post('/delete-article/{id}', 'destroy');
+});
+
+
+
+// ---------------------------------------
+// Services  Routes ----------------------
+// ---------------------------------------
+
+Route::controller(ServiceController::class)->group(function () {
+    Route::get('/dashboard/services', 'index');
+    Route::post('/dashboard/update-service/{serviceId}', 'updateStatus');
+    Route::post('/dashboard/unify-fees', 'unifyFees');
+    Route::delete('/dashboard/services/{serviceId}', 'destroy');
+});
+
+
+// ---------------------------------------
+// orders  Routes ------------------------
+// ---------------------------------------
+
+Route::controller(OrderController::class)->group(function () {
+    Route::get('/dashboard/orders', 'index');
+    Route::post('/dashboard/update-order/{orderId}', 'updateStatus');
+});
+
+
+// ---------------------------------------
+// Currencies  Routes --------------------
+// ---------------------------------------
+
+Route::controller(CurrencyController::class)->group(function () {
+    Route::post('/dashboard/add-currency', 'store');
+    Route::get('/dashboard/currencies/{currencyId}', 'show');
+    Route::post('/dashboard/update-currency/{currencyId}', 'update');
+    Route::delete('/dashboard/currencies/{currencyId}', 'destroy');
+});
+
+
+// ---------------------------------
+// Contact  Messages Routes --------
+// ---------------------------------
+
+Route::controller(ContactMessageController::class)->group(function () {
+    Route::get('/contact-messages', 'index');
+    Route::get('/contact-message/{id}', 'show');
+    Route::post('/update-contact-message/{id}', 'update');
+    Route::delete('/contact-message/{id}', 'destroy');
+});
+
+
+// ---------------------------------
+// Questions Answers Routes --------
+// ---------------------------------
+
+Route::controller(QuestionAnswerController::class)->group(function () {
+    Route::get('/all-faqs', 'index');
+    Route::post('/add-faq', 'store');
+    Route::get('/get-faq/{id}', 'show');
+    Route::post('/update-faq/{id}', 'update');
+    Route::delete('/delete-faq/{id}', 'destroy');
+});
+
+// ---------------------------------
+// Footer  Links Routes ------------
+// ---------------------------------
+
+
+Route::controller(FooterLinkController::class)->group(function () {
+    Route::get('/all-lists', 'getLinksByList');
+    Route::post('/add-link', 'store');
+    Route::get('/get-link/{id}', 'show');
+    Route::post('/update-link/{id}', 'update');
+    Route::delete('/delete-link/{id}', 'destroy');
+});
+
+
+// ---------------------------------
+// privacy policy Routes -----------
+// ---------------------------------
+
+
+Route::controller(PrivacyPolicyController::class)->group(function () {
+    Route::post('/add-user-point', 'store');
+    Route::post('/update-user-point/{id}', 'update');
+    Route::delete('/user-point/{id}', 'destroy');
+});
+
+
+
+// --------------------------------
+//  TermsCondition Routes ------
+// --------------------------------
+
+Route::controller(TermsConditionController::class)->group(function () {
+    Route::post('/add-user-term', 'store');
+    Route::post('/update-user-term/{id}', 'update');
+    Route::delete('/user-term/{id}', 'destroy');
+});
+
+
+
+
+// --------------------------------
+//  Social Contact Info Routes ----
+// --------------------------------
+
+
+Route::controller(SocialAccountController::class)->group(function () {
+
+    Route::post('/update-social-contact-info', 'update');
+});
+
+
+
+
+// -------------------------
+//  News Letter Routes -----
+// -------------------------
+
+Route::controller(MemberController::class)->group(function () {
+    Route::get('/members',  'index');
+    Route::post('/members-by-email/{searchContent}',  'getMembersByEmail');
+    Route::get('/get-members-ids',  'getMembersIds');
+    Route::post('/send-newsletter',  'sendNewsletter');
+    Route::delete('/unsubscribe/{id}',  'unsubscribe');
+});
+
+
+
+// -------------------------
+//  About Details Routes --
+// -------------------------
+
+Route::post('/update-details', [AboutController::class, 'update']);
+Route::post('/details', [AboutController::class, 'index']);
+
+// ----------------------------------------------
+//  provider Projects  Routes -------------------
+// ----------------------------------------------
+
+Route::get('/all-providers-projects', [ProviderProjectController::class, 'index']);
+// });
 
 
 

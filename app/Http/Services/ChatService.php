@@ -55,7 +55,7 @@ class ChatService
                     'is_read' => false,
                     'message_type' => $message->message_type,
                     'attachment' => $message->attachment ?? null,
-                    'created_at' => $message->created_at->toDateTimeString(),
+                    'created_at' => now(),
                 ]
             );
 

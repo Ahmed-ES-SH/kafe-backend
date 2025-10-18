@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('name')->unique();
             $table->longText('about')->nullable();
             $table->string('email')->unique();
+            $table->string('password');
             $table->enum('role', ['admin', 'user'])->default('user');
             $table->enum('status', ['active', 'inactive', 'banned'])->default('active');
             $table->integer('failed_attempts')->default(0);
@@ -34,7 +35,7 @@ return new class extends Migration
             $table->boolean('is_signed')->default(false);
             $table->text('email_verification_token')->nullable();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+
             $table->rememberToken();
             $table->timestamps();
             $table->fullText(['name', 'about']);

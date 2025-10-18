@@ -4,6 +4,7 @@ namespace App\Http\Services;
 
 use Pusher\Pusher;
 use App\Models\Notification;
+use App\Models\User;
 
 class NotificationService
 {
@@ -31,7 +32,7 @@ class NotificationService
             // حفظ الإشعار في قاعدة البيانات
             $notification = Notification::create($data);
             $notification['is_read'] = 0;
-            $notification->load(['sender:id,name,image,email,account_type']);
+            $notification->with('sender:id,name,image,email,account_type');
             // إرسال الإشعار عبر Pusher
             $this->pusher->trigger(
                 'notifications.' . $data['user_id'],
@@ -52,14 +53,13 @@ class NotificationService
     {
         try {
             $userIds = json_decode($data['user_ids']); // قائمة معرفات المستخدمين
-
+            $sender = User::where('id', $data['sender_id'])->first();
             $notifications = [];
             foreach ($userIds as $userId) {
                 $notifications[] = [
                     'user_id' => $userId,
                     'content' => $data['content'],
                     'sender_id' => $data['sender_id'],
-                    'account_type' => $data['account_type'],
                     'is_read' => 0,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -78,7 +78,9 @@ class NotificationService
                         'content' => $data['content'],
                         'user_id' => $userId,
                         'sender_id' => $data['sender_id'],
-                        'is_read' => 0
+                        'sender' => $sender,
+                        'is_read' => 0,
+                        'created_at' => now()
                     ]
                 );
             }

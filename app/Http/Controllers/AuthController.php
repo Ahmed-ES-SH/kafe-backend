@@ -74,7 +74,7 @@ class AuthController extends Controller
             }
 
             // إعادة التوجيه إلى الواجهة الأمامية
-            return redirect(env("FRONTEND_URL") . "/auth/callback?token=$token");
+            return redirect(env("FRONTEND_URL") . "/ar/auth/callback?token=$token");
         } catch (\Exception $e) {
             if ($request->wantsJson()) {
                 return response()->json([
@@ -84,7 +84,7 @@ class AuthController extends Controller
             }
 
             // إعادة التوجيه مع رسالة خطأ
-            return redirect(env("FRONTEND_URL") . "/auth/callback?error=" . urlencode($e->getMessage()));
+            return redirect(env("FRONTEND_URL") . "/ar/auth/callback?error=" . urlencode($e->getMessage()));
         }
     }
 
@@ -96,7 +96,7 @@ class AuthController extends Controller
     {
         try {
             $validation  = Validator::make($request->all(), [
-                'email' => 'required|email',
+                'email' => 'required',
                 'password' => 'required|string'
             ]);
 
@@ -116,7 +116,10 @@ class AuthController extends Controller
                             'en' => "The account is not included in the platform accounts. Please check the account again."
                         ]
                     ],
-                    'message' => 'User Not Found'
+                    'message' => [
+                        'ar' => "الحساب غير موجود ضمن حسابات المنصة يرجى التأكد من الحساب مره اخرى",
+                        'en' => "The account is not included in the platform accounts. Please check the account again."
+                    ]
                 ], 401);
             }
 
@@ -161,10 +164,22 @@ class AuthController extends Controller
                     'None'             // SameSite=None
                 );
 
+                // Then count unread messages
+                $unreadMessagesCount = $user->receivedMessages()
+                    ->where('is_read', false)
+                    ->count();
+
+                // Then count unread notifications
+                $unreadNoftificationsCount = $user->notifications()
+                    ->where('is_read', false)
+                    ->count();
+
                 return response()->json([
                     'message' => 'User login successful',
                     'token' => $token,
                     'user' => $user,
+                    'unread_count' => $unreadMessagesCount,
+                    'unread_notifications_count' => $unreadNoftificationsCount,
                     'type' => 'user',
                 ])->withCookie($cookie);
             }

@@ -27,7 +27,7 @@ class StoreCategoryRequest extends FormRequest
             'bg_color' => ['required', 'regex:/^#(?:[0-9a-fA-F]{3}){1,2}$/'],
             'icon_name' => 'required|string|max:255',
             'image' => 'required|file|image|max:5048',
-            'contact_fee' => 'required|numeric|min:1',
+            'contact_fee' => 'nullable|numeric|min:1',
             'platform_fee' => 'required|numeric|min:1',
             'platform_fee_type' => 'required|in:fixed,percentage',
             'client_order_fee' => 'nullable|numeric|min:1',
